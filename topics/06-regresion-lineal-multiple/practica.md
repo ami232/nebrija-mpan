@@ -407,4 +407,22 @@ Con la interfaz de fórmulas es más cómodo: `smf.ols("MedHouseVal ~ MedInc + .
 - Para elegir modelo se miran juntos el $R^2$ ajustado, el AIC, el BIC, el contraste F de modelos anidados y la evaluación con datos nuevos, además de lo que tiene sentido en el problema.
 - El diagnóstico de residuos dice hasta dónde fiarse del `summary`: con valores recortados o errores dependientes, los p-valores son demasiado optimistas.
 
+## Entrega 2: las ventas de los vendedores
+
+Ahora te toca a ti hacer un análisis completo de regresión múltiple. Una empresa de comercio electrónico tiene datos de 300 vendedores durante un año: sus ventas mensuales, las horas de formación que han recibido, sus años de experiencia, si tienen certificación profesional, cuánto usan el CRM y si tienen coche de empresa. El director de ventas quiere saber qué está realmente relacionado con las ventas, para decidir en qué invertir y cómo evaluar a su equipo.
+
+**Entrega 2: las ventas de los vendedores** &nbsp; [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ami232/nebrija-mpan/blob/main/topics/06-regresion-lineal-multiple/assignment.ipynb) &nbsp; [descargar .ipynb](assignment.ipynb)
+
+El notebook tiene cinco ejercicios:
+
+1. **Exploración:** descriptivos, correlaciones y dos gráficos que ayuden a entender las relaciones entre las variables.
+2. **Modelo completo:** la regresión con todas las variables, su $R^2$ ajustado, qué coeficientes son significativos, el contraste F y un **contraste unilateral** sobre el uso del CRM.
+3. **Modelo reducido:** quitar las variables que sobran, comparar los dos modelos con el $R^2$ ajustado, el AIC y el BIC, e interpretar los coeficientes.
+4. **Diagnóstico:** residuos frente a valores ajustados, Q-Q plot y tests sobre los residuos, para decidir si los supuestos se cumplen.
+5. **Conclusiones de negocio** para el director de ventas, con sus limitaciones.
+
+Usa lo que has visto en este tema y en [contraste de hipótesis](../04-contraste-hipotesis/index.md): el contraste unilateral se hace como en una muestra, pero con el estadístico t del coeficiente y los grados de libertad de los residuos.
+
+La entrega se sube en **Blackboard** como un archivo **`.ipynb`** (no PDF, HTML ni otro formato), ejecutado o sin ejecutar, como prefieras. Lo imprescindible es que el notebook se ejecute de principio a fin sin errores y **sin intervención manual**, porque así es como se va a corregir: con *Reiniciar sesión y ejecutar todo* tiene que llegar hasta la última celda sin que haya que subir ficheros, escribir nada, cambiar código ni ejecutar celdas a mano o en otro orden. Antes de entregarlo, haz en Colab *Entorno de ejecución → Reiniciar sesión y ejecutar todo*, comprueba que ninguna celda da error, descárgalo (*Archivo → Descargar → Descargar .ipynb*) y súbelo a la tarea "Entrega 2".
+
 [← Diagnóstico del modelo](diagnostico.md) [Volver al tema ↑](index.md)

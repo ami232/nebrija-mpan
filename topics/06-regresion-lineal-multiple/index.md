@@ -12,7 +12,7 @@ Un mismo caso recorre todo el tema: una inmobiliaria que quiere predecir el prec
 2. **[Multicolinealidad](multicolinealidad.md).** Qué pasa cuando los predictores están correlacionados entre sí: coeficientes inestables, errores estándar grandes y signos que contradicen la intuición. Cómo se detecta (matriz de correlaciones, VIF) y qué se puede hacer.
 3. **[Selección de variables](seleccion.md).** Qué variables entran en el modelo: contrastes sobre cada coeficiente, el contraste F global, el $R^2$ ajustado, los criterios AIC y BIC, el conocimiento del negocio y la evaluación con datos nuevos.
 4. **[Diagnóstico del modelo](diagnostico.md).** Cómo se comprueban las suposiciones con los residuos (gráficos y contrastes de statsmodels), cómo se detectan los puntos influyentes y qué hacer cuando una suposición no se cumple.
-5. **[Práctica guiada](practica.md).** El análisis completo, paso a paso, con los notebooks de ejercicios: variables continuas, categóricas y ordinales, multicolinealidad, comparación de modelos y diagnóstico.
+5. **[Práctica guiada](practica.md).** El análisis completo, paso a paso, con los notebooks de ejercicios: variables continuas, categóricas y ordinales, multicolinealidad, comparación de modelos y diagnóstico. Después viene la [entrega 2](practica.md#entrega-2-las-ventas-de-los-vendedores).
 
 Cada página tiene ejemplos resueltos, código Python, un resumen ("Lo esencial") y ejercicios con la solución desarrollada. Sigue el orden: cada página usa lo anterior.
 

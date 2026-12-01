@@ -13,10 +13,10 @@ De la estadística básica al machine learning, siempre desde preguntas de negoc
 |---|------|----------|
 | 1 | [Probabilidad](topics/01-probabilidad/index.md) | apuntes · demo · slides · tutorial de Python |
 | 2 | [Variables aleatorias y distribuciones](topics/02-variables-aleatorias/index.md) | apuntes · demos · slides |
-| 3 | [Estimación e inferencia](topics/03-inferencia/index.md) | apuntes · demos · slides · notebook · práctica guiada |
+| 3 | [Estimación e inferencia](topics/03-inferencia/index.md) | apuntes · demos · slides · notebook · práctica guiada · entrega 1 |
 | 4 | [Contraste de hipótesis](topics/04-contraste-hipotesis/index.md) | apuntes · demo · slides · práctica guiada |
 | 5 | [Regresión lineal simple](topics/05-regresion-lineal-simple/index.md) | apuntes · lab · slides · práctica guiada |
-| 6 | [Regresión lineal múltiple](topics/06-regresion-lineal-multiple/index.md) | apuntes · slides · notebooks · práctica guiada |
+| 6 | [Regresión lineal múltiple](topics/06-regresion-lineal-multiple/index.md) | apuntes · slides · notebooks · práctica guiada · entrega 2 |
 | 7 | [Regresión logística](topics/07-regresion-logistica/index.md) | slides · demos · notebook |
 | 8 | [Feature engineering y transformaciones](topics/08-feature-engineering/index.md) | notebook |
 | 9 | [Árboles de decisión y ensembles](topics/09-arboles-decision/index.md) | slides · notebooks |
