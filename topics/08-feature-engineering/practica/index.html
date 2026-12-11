@@ -1,0 +1,2674 @@
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Material docente — estadística, machine learning y desarrollo de software">
+      
+      
+      
+        <link rel="canonical" href="https://alberpro.com/nebrija-mpan/topics/08-feature-engineering/practica/">
+      
+      
+        <link rel="prev" href="../sobreajuste/">
+      
+      
+        <link rel="next" href="../../09-arboles-decision/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>8.6 Práctica guiada: transformaciones con los gastos médicos - Nebrija · Modelos predictivos</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+    
+      <link rel="stylesheet" href="../../../assets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#86-practica-guiada-transformaciones-con-los-gastos-medicos" class="md-skip">
+          Saltar a contenido
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../../.." title="Nebrija · Modelos predictivos" class="md-header__button md-logo" aria-label="Nebrija · Modelos predictivos" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Nebrija · Modelos predictivos
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              8.6 Práctica guiada: transformaciones con los gastos médicos
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Modo oscuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Modo oscuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Búsqueda" placeholder="Búsqueda" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Buscar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpiar" aria-label="Limpiar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando búsqueda
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Nebrija · Modelos predictivos" class="md-nav__button md-logo" aria-label="Nebrija · Modelos predictivos" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Nebrija · Modelos predictivos
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modelos predictivos en el análisis de negocios
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../01-probabilidad/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Probabilidad
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    1. Probabilidad
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-probabilidad/probabilidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.1 Sucesos y reglas de la probabilidad
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-probabilidad/condicionada/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.2 Probabilidad condicionada y teorema de Bayes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../02-variables-aleatorias/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Variables aleatorias y distribuciones
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Variables aleatorias y distribuciones
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-variables-aleatorias/variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1 Variables aleatorias
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-variables-aleatorias/distribuciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.2 Distribuciones con nombre propio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../03-inferencia/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Estimación e inferencia
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3. Estimación e inferencia
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-inferencia/estimacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.1 Estimación: de los datos al modelo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-inferencia/variabilidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.2 Cuánto se equivoca una estimación
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-inferencia/intervalos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.3 Intervalos de confianza: de la muestra a la población
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-inferencia/practica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.4 Práctica guiada: las ventas de la campaña de email
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../04-contraste-hipotesis/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Contraste de hipótesis
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Contraste de hipótesis
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-contraste-hipotesis/logica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.1 La lógica del contraste de hipótesis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-contraste-hipotesis/una-muestra/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.2 Contrastes para una muestra: proporciones y medias
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-contraste-hipotesis/dos-muestras/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.3 Comparar dos grupos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-contraste-hipotesis/errores-potencia/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.4 Errores, potencia y buen uso de los contrastes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-contraste-hipotesis/practica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.5 Práctica guiada: contrastes en escenarios de negocio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../05-regresion-lineal-simple/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Regresión lineal simple
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    5. Regresión lineal simple
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-regresion-lineal-simple/correlacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.1 Dependencia, covarianza y correlación
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-regresion-lineal-simple/modelo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.2 El modelo de regresión y mínimos cuadrados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-regresion-lineal-simple/ajuste/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.3 Residuos, R² e inferencia sobre la pendiente
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-regresion-lineal-simple/practica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.4 Práctica guiada: regresión con distintos tipos de predictor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../06-regresion-lineal-multiple/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Regresión lineal múltiple
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Regresión lineal múltiple
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-regresion-lineal-multiple/modelo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.1 El modelo y su interpretación
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-regresion-lineal-multiple/multicolinealidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2 Multicolinealidad
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-regresion-lineal-multiple/seleccion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.3 Selección de variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-regresion-lineal-multiple/diagnostico/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.4 Diagnóstico del modelo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-regresion-lineal-multiple/practica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.5 Práctica guiada: regresión múltiple de principio a fin
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../07-regresion-logistica/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Regresión logística
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    7. Regresión logística
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Feature engineering y transformaciones
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    8. Feature engineering y transformaciones
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../variables-nuevas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.1 Por qué crear variables nuevas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../polinomios-interacciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.2 Polinomios e interacciones
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../logaritmos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.3 Logaritmos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tramos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.4 Tramos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sobreajuste/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.5 Sobreajuste
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.6 Práctica guiada: transformaciones con los gastos médicos
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.6 Práctica guiada: transformaciones con los gastos médicos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#los-datos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Los datos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paso-1-explorar-los-datos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paso 1. Explorar los datos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paso-2-el-modelo-base" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paso 2. El modelo base
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paso-3-logaritmos-de-la-edad-y-del-imc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paso 3. Logaritmos de la edad y del IMC
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paso-4-polinomio-de-grado-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paso 4. Polinomio de grado 2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paso-5-tramos-de-edad-y-de-imc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paso 5. Tramos de edad y de IMC
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paso-6-entrenamiento-y-prueba" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paso 6. Entrenamiento y prueba
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paso-7-con-pocos-datos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paso 7. Con pocos datos
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../09-arboles-decision/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Árboles de decisión y ensembles
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    9. Árboles de decisión y ensembles
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../10-clasificacion-multiclase/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Clasificación multiclase
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    10. Clasificación multiclase
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../11-series-temporales/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Series temporales
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    11. Series temporales
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../12-sesgos/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Sesgos en los datos
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    12. Sesgos en los datos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Referencia
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Referencia
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/modelos-predictivos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guía de referencia: modelos predictivos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#los-datos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Los datos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paso-1-explorar-los-datos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paso 1. Explorar los datos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paso-2-el-modelo-base" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paso 2. El modelo base
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paso-3-logaritmos-de-la-edad-y-del-imc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paso 3. Logaritmos de la edad y del IMC
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paso-4-polinomio-de-grado-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paso 4. Polinomio de grado 2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paso-5-tramos-de-edad-y-de-imc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paso 5. Tramos de edad y de IMC
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paso-6-entrenamiento-y-prueba" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paso 6. Entrenamiento y prueba
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paso-7-con-pocos-datos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paso 7. Con pocos datos
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="86-practica-guiada-transformaciones-con-los-gastos-medicos">8.6 Práctica guiada: transformaciones con los gastos médicos<a class="headerlink" href="#86-practica-guiada-transformaciones-con-los-gastos-medicos" title="Permanent link">&para;</a></h1>
+<p>Esta práctica aplica el tema a un caso completo: predecir el gasto médico anual de los clientes de una aseguradora a partir de su edad, su sexo, su IMC (índice de masa corporal), si fuman y su región. Se parte de un modelo lineal sin transformaciones y se prueban, una a una, las herramientas del tema: logaritmos, polinomios y tramos. Al final se repite la comparación con un conjunto de prueba, para distinguir los modelos que predicen mejor de los que solo ajustan mejor.</p>
+<p><strong>Cómo trabajar.</strong> Abre el notebook y resuelve cada paso <strong>antes</strong> de desplegar el resultado. Los resultados están para que compruebes los tuyos, no para leerlos sin intentarlo.</p>
+<p><strong>Ejercicios: transformaciones</strong> &nbsp; <a href="https://colab.research.google.com/github/ami232/nebrija-mpan/blob/main/topics/08-feature-engineering/exercises.ipynb" target="_blank"><img alt="Abrir en Colab" src="https://colab.research.google.com/assets/colab-badge.svg" /></a> &nbsp; <a download="download" href="../exercises.ipynb"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5m14-9h-4V3H9v6H5l7 7z"/></svg></span> .ipynb</a></p>
+<div class="admonition tip">
+<p class="admonition-title">Antes de empezar</p>
+<ul>
+<li>En Colab, haz <em>Archivo → Guardar una copia en Drive</em> para no perder tus cambios.</li>
+<li>Los datos se simulan con una semilla fija (<code>np.random.seed(42)</code>) en la celda que genera el conjunto. Ejecuta las celdas <strong>en orden</strong> desde el principio: si vuelves a ejecutar solo la celda que genera los datos, la semilla ya ha avanzado y obtendrás otros pacientes y otros números.</li>
+<li>Ten a mano <a href="../variables-nuevas/">por qué crear variables nuevas</a>, <a href="../polinomios-interacciones/">polinomios e interacciones</a>, <a href="../logaritmos/">logaritmos</a>, <a href="../tramos/">tramos</a> y <a href="../sobreajuste/">sobreajuste</a>.</li>
+</ul>
+</div>
+<h2 id="los-datos">Los datos<a class="headerlink" href="#los-datos" title="Permanent link">&para;</a></h2>
+<p>El notebook genera 10 000 pacientes con su edad (0 a 69 años), sexo, IMC, si fuman (solo puede fumar quien tiene más de 18 años), región (Norte o Sur) y gasto médico anual en euros. Como los datos son simulados, sabemos cómo se generaron: el gasto crece con la edad cada vez más deprisa (hay un término <span class="arithmatex">\((\text{edad} - 20)^2\)</span>), los niños pequeños tienen gastos más variables, el IMC solo pesa mucho por encima de 30, el tabaco añade un gasto que crece con la edad, hay un gasto de maternidad en algunas mujeres de 17 a 45 años, y el ruido es algo mayor en el Norte. Ningún modelo lineal con las variables tal cual puede recoger todo eso: es un caso pensado para transformar.</p>
+<h2 id="paso-1-explorar-los-datos">Paso 1. Explorar los datos<a class="headerlink" href="#paso-1-explorar-los-datos" title="Permanent link">&para;</a></h2>
+<p>Ejecuta las celdas de la sección 1 y las de la sección 2 (gráficos). Con <code>describe()</code> y los gráficos, responde: ¿cuál es el gasto medio y el mediano? ¿Qué dice su diferencia sobre la forma de la distribución? ¿Qué porcentaje de pacientes fuma? ¿Cómo es la relación entre la edad y el gasto, y en qué se diferencian fumadores y no fumadores?</p>
+<details class="tip">
+<summary>Pista</summary>
+<p>La media de <code>fumador</code> es la proporción de fumadores. Para la forma de la relación, mira el gráfico de edad frente a gastos: ¿los puntos siguen una recta? ¿Qué pasa con la nube de los fumadores a medida que aumenta la edad?</p>
+</details>
+<details class="success">
+<summary>Resultado</summary>
+<ul>
+<li>El gasto medio es de 3933 € y el mediano de 3368 €, con un mínimo de 100 € y un máximo de 19 235 €. La media está por encima de la mediana: la distribución es <strong>asimétrica a la derecha</strong>, con unos pocos pacientes de gasto muy alto (el histograma lo confirma).</li>
+<li>Fuma el 14.1 % de los pacientes, y ninguno de 18 años o menos.</li>
+<li>El gasto <strong>no crece en línea recta</strong> con la edad: es bajo y bastante disperso en la infancia, mínimo hacia los 20 años y crece cada vez más deprisa a partir de ahí. Los fumadores gastan más, y la distancia con los no fumadores <strong>aumenta con la edad</strong>: a los 25 años casi no se distinguen, a los 60 la nube roja está claramente por encima. Eso último es una pista de una interacción.</li>
+<li>Entre hombres y mujeres casi no hay diferencias en la nube de puntos. El gasto de maternidad afecta a pocas mujeres y apenas se ve.</li>
+</ul>
+</details>
+<h2 id="paso-2-el-modelo-base">Paso 2. El modelo base<a class="headerlink" href="#paso-2-el-modelo-base" title="Permanent link">&para;</a></h2>
+<p>Ejecuta la sección 3. El notebook convierte el sexo y la región en dummies (<code>sexo_M</code> y <code>region_Sur</code>) y ajusta una regresión lineal con las cinco variables. Anota el <span class="arithmatex">\(R^2\)</span>, la RMSE (<em>root mean squared error</em>, raíz del error cuadrático medio) y la MAE (<em>mean absolute error</em>, error absoluto medio), e interpreta los coeficientes de la edad y de fumador. Después mira el gráfico de residuos: ¿hay algún patrón?</p>
+<details class="tip">
+<summary>Pista</summary>
+<p>La RMSE eleva los errores al cuadrado antes de promediarlos, así que pesa más los errores grandes; la MAE promedia los errores en valor absoluto. Las dos están en euros. Para los residuos, fíjate en si su media es cero en todo el rango de valores predichos o solo en promedio; el gráfico de predicciones frente a la edad también ayuda.</p>
+</details>
+<details class="success">
+<summary>Resultado</summary>
+<p><span class="arithmatex">\(R^2 = 0.5317\)</span>, RMSE = 1931.10 € y MAE = 1460.70 €. El modelo explica algo más de la mitad de la variabilidad del gasto, y una predicción típica se equivoca en unos 1500–1900 €.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Coeficiente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>edad</td>
+<td>94.34</td>
+</tr>
+<tr>
+<td>sexo_M</td>
+<td>−104.51</td>
+</tr>
+<tr>
+<td>region_Sur</td>
+<td>−7.46</td>
+</tr>
+<tr>
+<td>imc</td>
+<td>30.50</td>
+</tr>
+<tr>
+<td>fumador</td>
+<td>1382.31</td>
+</tr>
+<tr>
+<td>intercepto</td>
+<td>−323.22</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Edad:</strong> a igualdad de las demás variables, cada año más se asocia con 94 € más de gasto anual, el mismo aumento a los 10 años que a los 60.</li>
+<li><strong>Fumador:</strong> a igual edad, sexo, IMC y región, un fumador gasta en promedio 1382 € más, la misma diferencia a cualquier edad.</li>
+</ul>
+<p>Los residuos tienen un patrón claro: el modelo se queda corto con los niños y con los mayores y se pasa en las edades intermedias. Es la U de <a href="../variables-nuevas/">por qué crear variables nuevas</a>: la recta no puede seguir la curva de la edad. Las predicciones frente a la edad forman una banda recta que corta la nube curva de los datos.</p>
+</details>
+<h2 id="paso-3-logaritmos-de-la-edad-y-del-imc">Paso 3. Logaritmos de la edad y del IMC<a class="headerlink" href="#paso-3-logaritmos-de-la-edad-y-del-imc" title="Permanent link">&para;</a></h2>
+<p>Ejecuta la sección 4.1. El notebook añade dos columnas, <code>edad_log</code> <span class="arithmatex">\(= \log(1 + \text{edad})\)</span> e <code>imc_log</code> <span class="arithmatex">\(= \log(1 + \text{imc})\)</span>, <strong>sin quitar</strong> la edad y el IMC originales. ¿Por qué se usa <code>np.log1p</code> y no <code>np.log</code>? Compara el <span class="arithmatex">\(R^2\)</span> y la RMSE con el modelo base. Después mira los coeficientes de <code>edad</code> y <code>edad_log</code> (<code>modelo_log.coef_</code>) y explica por qué este modelo puede dibujar una curva.</p>
+<details class="tip">
+<summary>Pista</summary>
+<p>Hay pacientes con edad 0. Para la curva, piensa en cómo cambia <span class="arithmatex">\(a \cdot \text{edad} + b \cdot \log(1 + \text{edad})\)</span> con <span class="arithmatex">\(a &gt; 0\)</span> y <span class="arithmatex">\(b &lt; 0\)</span>: ¿qué término domina con edades pequeñas, cuando el logaritmo crece muy deprisa, y cuál con edades grandes? Si quieres comprobarlo, ajusta otro modelo en el que la edad y el IMC se <strong>sustituyan</strong> por sus logaritmos.</p>
+</details>
+<details class="success">
+<summary>Resultado</summary>
+<p><code>np.log(0)</code> es <span class="arithmatex">\(-\infty\)</span>, y hay bebés con edad 0; <code>np.log1p(x)</code> calcula <span class="arithmatex">\(\log(1 + x)\)</span>, que vale 0 en <span class="arithmatex">\(x = 0\)</span>.</p>
+<p><span class="arithmatex">\(R^2 = 0.6839\)</span> (+0.1522 respecto al modelo base), RMSE = 1586.53 € (−344.57 €) y MAE = 1194.52 €.</p>
+<p>Los coeficientes de la edad son 206.3 para <code>edad</code> y −2812.2 para <code>edad_log</code>. Con edades pequeñas, el logaritmo crece muy deprisa y su coeficiente negativo hace que el gasto previsto <strong>baje</strong> durante la infancia; con edades grandes, el logaritmo casi no cambia y domina el término lineal, que hace <strong>subir</strong> el gasto. La suma de los dos dibuja una curva con un mínimo, parecida a la U de los datos. La mejora no viene de "pasar a logaritmos", sino de tener dos columnas de la edad.</p>
+<p>Si se sustituyen la edad y el IMC por sus logaritmos, el <span class="arithmatex">\(R^2\)</span> cae a 0.2715, mucho peor que el modelo base: el logaritmo de la edad crece cada vez más despacio, justo lo contrario de lo que hacen los gastos. Un logaritmo sirve cuando el efecto de <span class="arithmatex">\(X\)</span> es cada vez menor (<a href="../logaritmos/">logaritmos</a>), y aquí el efecto de la edad es cada vez mayor.</p>
+</details>
+<h2 id="paso-4-polinomio-de-grado-2">Paso 4. Polinomio de grado 2<a class="headerlink" href="#paso-4-polinomio-de-grado-2" title="Permanent link">&para;</a></h2>
+<p>Ejecuta la sección 4.2. <code>PolynomialFeatures(degree=2)</code> crea, a partir de las cinco variables, los cuadrados y todos los productos de dos variables. ¿Cuántas columnas tiene el modelo de grado 2 y de dónde sale ese número? Compara su <span class="arithmatex">\(R^2\)</span> y su RMSE con los modelos anteriores. ¿Qué columnas del grado 2 recogen la curva de la edad y la diferencia creciente entre fumadores y no fumadores?</p>
+<details class="tip">
+<summary>Pista</summary>
+<p>Con 5 variables: las 5 originales, 5 cuadrados y un producto por cada par de variables distintas. Repasa <a href="../polinomios-interacciones/">polinomios e interacciones</a>: ¿qué término permite una curva con un mínimo y cuál deja que el efecto de la edad dependa del tabaco?</p>
+</details>
+<details class="success">
+<summary>Resultado</summary>
+<table>
+<thead>
+<tr>
+<th>Grado</th>
+<th>Columnas</th>
+<th><span class="arithmatex">\(R^2\)</span></th>
+<th>RMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>5</td>
+<td>0.5317</td>
+<td>1931.10 €</td>
+</tr>
+<tr>
+<td>2</td>
+<td>20</td>
+<td>0.7090</td>
+<td>1522.14 €</td>
+</tr>
+</tbody>
+</table>
+<p>Las 20 columnas son <span class="arithmatex">\(5 + 5 + \binom{5}{2} = 5 + 5 + 10\)</span>. El grado 2 es el mejor modelo hasta ahora, por encima del logarítmico (0.6839). La curva de la edad la recoge <span class="arithmatex">\(\text{edad}^2\)</span>, y la diferencia creciente entre fumadores y no fumadores, el producto <span class="arithmatex">\(\text{edad} \times \text{fumador}\)</span>, que es una interacción. Algunas columnas no aportan nada: los cuadrados de <code>fumador</code>, <code>sexo_M</code> y <code>region_Sur</code> son copias de las variables originales, porque valen 0 o 1.</p>
+<p>El gráfico de predicciones frente a la edad ya no es una banda recta: sigue la curva de los datos.</p>
+</details>
+<h2 id="paso-5-tramos-de-edad-y-de-imc">Paso 5. Tramos de edad y de IMC<a class="headerlink" href="#paso-5-tramos-de-edad-y-de-imc" title="Permanent link">&para;</a></h2>
+<p>Ejecuta la sección 4.3. El notebook agrupa la edad en cuatro tramos (0–29, 30–44, 45–59 y 60 o más) y el IMC en las cuatro categorías habituales (bajo peso, normal, sobrepeso y obesidad), sustituye la edad y el IMC por esos tramos y los mete en el modelo como dummies. Anota el <span class="arithmatex">\(R^2\)</span> y la RMSE e interpreta los coeficientes de los tramos de edad. Después haz la pregunta del notebook: repite el modelo con los tramos codificados como un número con <code>pd.cut(..., labels=False)</code> y compara.</p>
+<details class="tip">
+<summary>Pista</summary>
+<p>Cada coeficiente de un tramo es la diferencia con el tramo de referencia (0–29 años, bajo peso), con las demás variables iguales. Con <code>labels=False</code>, <code>pd.cut</code> devuelve el número del tramo (0, 1, 2, 3), y el modelo tiene un solo coeficiente para la edad: ¿qué significa ese coeficiente? Revisa <a href="../tramos/">tramos</a>. Para comparar, calcula también el gasto medio de cada tramo de edad con <code>groupby</code>.</p>
+</details>
+<details class="success">
+<summary>Resultado</summary>
+<p>Con los tramos como dummies: <span class="arithmatex">\(R^2 = 0.6367\)</span> y RMSE = 1701.00 €. Los coeficientes de los tramos de edad son 1043, 3251 y 5953 €: a igual sexo, región, tabaco e IMC, un paciente de 30–44 años gasta 1043 € más que uno de 0–29, y uno de 60 o más, 5953 € más. Los saltos entre tramos consecutivos son de 1043, 2208 y 2702 €, cada vez mayores, como la curva de la edad.</p>
+<p>Con los tramos como número (0 a 3): <span class="arithmatex">\(R^2 = 0.6169\)</span> y RMSE = 1746.57 €. El coeficiente del tramo de edad es 1880: el modelo supone que pasar de un tramo al siguiente suma siempre <strong>los mismos</strong> 1880 €, sea del primero al segundo o del tercero al cuarto. Eso es tratar el número del tramo como una variable continua, que es justo lo que los tramos querían evitar. Con las dummies, cada tramo tiene su propio nivel y los datos deciden cuánto vale cada salto.</p>
+<p>Aun con dummies, los tramos quedan por debajo del polinomio de grado 2 (0.7090): dentro de cada tramo todos los pacientes son iguales para el modelo, y con tramos de 15 o 30 años se pierde mucha información. Los tramos sirven cuando hay umbrales reales o cuando hay que explicar el modelo con una tabla.</p>
+</details>
+<h2 id="paso-6-entrenamiento-y-prueba">Paso 6. Entrenamiento y prueba<a class="headerlink" href="#paso-6-entrenamiento-y-prueba" title="Permanent link">&para;</a></h2>
+<p>Hasta aquí todos los modelos se han ajustado y evaluado con los mismos 10 000 pacientes. Ejecuta la sección 5: el notebook aparta el 20 % de los pacientes (2000) como conjunto de prueba y vuelve a ajustar el modelo base (5.1), el logarítmico (5.2) y los polinomios de grado 1, 2 y 3 (5.3) solo con los 8000 restantes. Para cada modelo, compara el error de entrenamiento con el de prueba. ¿Hay sobreajuste en alguno? ¿Qué modelo elegirías?</p>
+<details class="tip">
+<summary>Pista</summary>
+<p>Repasa la tabla de diagnóstico de <a href="../sobreajuste/">sobreajuste</a>: lo que avisa del sobreajuste es un error de prueba mucho mayor que el de entrenamiento, o que suba al añadir complejidad. Fíjate también en que las columnas polinómicas se crean con <code>fit_transform</code> en el entrenamiento y con <code>transform</code> en la prueba.</p>
+</details>
+<details class="success">
+<summary>Resultado</summary>
+<table>
+<thead>
+<tr>
+<th>Modelo</th>
+<th><span class="arithmatex">\(R^2\)</span> entrenamiento</th>
+<th><span class="arithmatex">\(R^2\)</span> prueba</th>
+<th>RMSE entrenamiento</th>
+<th>RMSE prueba</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>base (= grado 1)</td>
+<td>0.5357</td>
+<td>0.5141</td>
+<td>1931.85 €</td>
+<td>1929.33 €</td>
+</tr>
+<tr>
+<td>logarítmico</td>
+<td>0.6843</td>
+<td>0.6821</td>
+<td>1593.18 €</td>
+<td>1560.64 €</td>
+</tr>
+<tr>
+<td>grado 2</td>
+<td>0.7130</td>
+<td>0.6917</td>
+<td>1519.00 €</td>
+<td>1536.76 €</td>
+</tr>
+<tr>
+<td>grado 3</td>
+<td>0.7211</td>
+<td>0.7034</td>
+<td>1497.35 €</td>
+<td>1507.42 €</td>
+</tr>
+</tbody>
+</table>
+<p>No hay sobreajuste en ninguno: en todos, el error de prueba es prácticamente igual que el de entrenamiento (la diferencia no llega a 35 €, y en el logarítmico la prueba sale incluso algo mejor), y al pasar del grado 2 al 3 el error de prueba <strong>baja</strong>. Con 8000 pacientes de entrenamiento hay datos de sobra para estimar las 55 columnas del grado 3.</p>
+<p>El grado 3 es el que menos se equivoca con datos nuevos (1507 €), pero gana al grado 2 por solo 29 € con casi el triple de columnas. Si el modelo tiene que explicarse (por ejemplo, para justificar las primas), un modelo más pequeño con las columnas que de verdad importan, la edad, su cuadrado, el tabaco y la interacción edad × fumador, como en <a href="../polinomios-interacciones/">polinomios e interacciones</a>, predice casi igual y se interpreta coeficiente a coeficiente.</p>
+<p>La celda final dibuja las predicciones del grado 3 frente a la edad para todos los pacientes; es una curva parecida a la del grado 2.</p>
+</details>
+<h2 id="paso-7-con-pocos-datos">Paso 7. Con pocos datos<a class="headerlink" href="#paso-7-con-pocos-datos" title="Permanent link">&para;</a></h2>
+<p>Es la tarea final de la sección 5.3. Para ver el sobreajuste, repite los polinomios de grado 1 a 5 con solo 150 pacientes de entrenamiento: cambia <code>test_size=0.2</code> por <code>train_size=150</code> en <code>train_test_split</code> y añade los grados 4 y 5 al bucle. ¿Qué pasa con el error de entrenamiento al subir el grado? ¿Y con el de prueba? ¿Qué grado elegirías ahora?</p>
+<details class="tip">
+<summary>Pista</summary>
+<p>El conjunto de prueba son ahora los 9850 pacientes restantes. Compara con la tabla de <a href="../sobreajuste/#el-experimento-polinomios-de-grado-1-a-5">sobreajuste</a>, que hace exactamente este experimento.</p>
+</details>
+<details class="success">
+<summary>Resultado</summary>
+<table>
+<thead>
+<tr>
+<th>Grado</th>
+<th>Columnas</th>
+<th>RMSE entrenamiento</th>
+<th>RMSE prueba</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>5</td>
+<td>1896 €</td>
+<td>1958 €</td>
+</tr>
+<tr>
+<td>2</td>
+<td>20</td>
+<td>1477 €</td>
+<td>1578 €</td>
+</tr>
+<tr>
+<td>3</td>
+<td>55</td>
+<td>1368 €</td>
+<td>1714 €</td>
+</tr>
+<tr>
+<td>4</td>
+<td>125</td>
+<td>1319 €</td>
+<td>1962 €</td>
+</tr>
+<tr>
+<td>5</td>
+<td>251</td>
+<td>1250 €</td>
+<td>2887 €</td>
+</tr>
+</tbody>
+</table>
+<p>El error de entrenamiento baja en cada grado, y el de prueba dibuja una U: mínimo en el grado 2 y, con grado 5, peor que la recta. Con 150 pacientes, el grado 3 que antes era el mejor ya sobreajusta. Elegiría el grado 2. La complejidad que conviene depende de cuántos datos hay para estimarla.</p>
+</details>
+<p><a class="md-button" href="../sobreajuste/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg></span> Sobreajuste</a> <a class="md-button" href="../">Volver al tema <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg></span></a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Volver al principio
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Pie" >
+        
+          
+          <a href="../sobreajuste/" class="md-footer__link md-footer__link--prev" aria-label="Anterior: 8.5 Sobreajuste">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Anterior
+              </span>
+              <div class="md-ellipsis">
+                8.5 Sobreajuste
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../09-arboles-decision/" class="md-footer__link md-footer__link--next" aria-label="Siguiente: 9. Árboles de decisión y ensembles">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Siguiente
+              </span>
+              <div class="md-ellipsis">
+                9. Árboles de decisión y ensembles
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.indexes", "navigation.sections", "navigation.top", "navigation.footer", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../../assets/katex.js"></script>
+      
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+      
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+      
+    
+  </body>
+</html>

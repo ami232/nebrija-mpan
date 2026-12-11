@@ -1,0 +1,2799 @@
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Material docente — estadística, machine learning y desarrollo de software">
+      
+      
+      
+        <link rel="canonical" href="https://alberpro.com/nebrija-mpan/topics/08-feature-engineering/polinomios-interacciones/">
+      
+      
+        <link rel="prev" href="../variables-nuevas/">
+      
+      
+        <link rel="next" href="../logaritmos/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>8.2 Polinomios e interacciones - Nebrija · Modelos predictivos</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+    
+      <link rel="stylesheet" href="../../../assets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#82-polinomios-e-interacciones" class="md-skip">
+          Saltar a contenido
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../../.." title="Nebrija · Modelos predictivos" class="md-header__button md-logo" aria-label="Nebrija · Modelos predictivos" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Nebrija · Modelos predictivos
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              8.2 Polinomios e interacciones
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Modo oscuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Modo oscuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Búsqueda" placeholder="Búsqueda" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Buscar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpiar" aria-label="Limpiar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando búsqueda
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Nebrija · Modelos predictivos" class="md-nav__button md-logo" aria-label="Nebrija · Modelos predictivos" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Nebrija · Modelos predictivos
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modelos predictivos en el análisis de negocios
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../01-probabilidad/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Probabilidad
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    1. Probabilidad
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-probabilidad/probabilidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.1 Sucesos y reglas de la probabilidad
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-probabilidad/condicionada/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.2 Probabilidad condicionada y teorema de Bayes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../02-variables-aleatorias/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Variables aleatorias y distribuciones
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Variables aleatorias y distribuciones
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-variables-aleatorias/variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1 Variables aleatorias
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-variables-aleatorias/distribuciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.2 Distribuciones con nombre propio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../03-inferencia/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Estimación e inferencia
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3. Estimación e inferencia
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-inferencia/estimacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.1 Estimación: de los datos al modelo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-inferencia/variabilidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.2 Cuánto se equivoca una estimación
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-inferencia/intervalos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.3 Intervalos de confianza: de la muestra a la población
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-inferencia/practica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.4 Práctica guiada: las ventas de la campaña de email
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../04-contraste-hipotesis/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Contraste de hipótesis
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Contraste de hipótesis
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-contraste-hipotesis/logica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.1 La lógica del contraste de hipótesis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-contraste-hipotesis/una-muestra/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.2 Contrastes para una muestra: proporciones y medias
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-contraste-hipotesis/dos-muestras/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.3 Comparar dos grupos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-contraste-hipotesis/errores-potencia/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.4 Errores, potencia y buen uso de los contrastes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-contraste-hipotesis/practica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.5 Práctica guiada: contrastes en escenarios de negocio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../05-regresion-lineal-simple/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Regresión lineal simple
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    5. Regresión lineal simple
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-regresion-lineal-simple/correlacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.1 Dependencia, covarianza y correlación
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-regresion-lineal-simple/modelo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.2 El modelo de regresión y mínimos cuadrados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-regresion-lineal-simple/ajuste/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.3 Residuos, R² e inferencia sobre la pendiente
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-regresion-lineal-simple/practica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.4 Práctica guiada: regresión con distintos tipos de predictor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../06-regresion-lineal-multiple/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Regresión lineal múltiple
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Regresión lineal múltiple
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-regresion-lineal-multiple/modelo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.1 El modelo y su interpretación
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-regresion-lineal-multiple/multicolinealidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2 Multicolinealidad
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-regresion-lineal-multiple/seleccion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.3 Selección de variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-regresion-lineal-multiple/diagnostico/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.4 Diagnóstico del modelo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-regresion-lineal-multiple/practica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.5 Práctica guiada: regresión múltiple de principio a fin
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../07-regresion-logistica/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Regresión logística
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    7. Regresión logística
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Feature engineering y transformaciones
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    8. Feature engineering y transformaciones
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../variables-nuevas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.1 Por qué crear variables nuevas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.2 Polinomios e interacciones
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.2 Polinomios e interacciones
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#cuando-el-efecto-de-una-variable-no-es-constante" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cuando el efecto de una variable no es constante
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#terminos-cuadraticos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Términos cuadráticos
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Términos cuadráticos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mas-grados-y-mas-variables-polynomialfeatures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Más grados y más variables: PolynomialFeatures
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#interacciones-el-efecto-de-una-variable-depende-de-otra" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interacciones: el efecto de una variable depende de otra
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Interacciones: el efecto de una variable depende de otra">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#por-que-hatbeta_3-1764-no-significa-que-fumar-ahorre-dinero" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por qué \(\hat\beta_3 = -1764\) no significa que fumar ahorre dinero
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cuando-anadir-una-interaccion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cuándo añadir una interacción
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#en-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        En Python
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ejercicios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ejercicios
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../logaritmos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.3 Logaritmos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tramos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.4 Tramos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sobreajuste/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.5 Sobreajuste
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../practica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.6 Práctica guiada: transformaciones con los gastos médicos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../09-arboles-decision/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Árboles de decisión y ensembles
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    9. Árboles de decisión y ensembles
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../10-clasificacion-multiclase/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Clasificación multiclase
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    10. Clasificación multiclase
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../11-series-temporales/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Series temporales
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    11. Series temporales
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../12-sesgos/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Sesgos en los datos
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    12. Sesgos en los datos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Referencia
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Referencia
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/modelos-predictivos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guía de referencia: modelos predictivos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#cuando-el-efecto-de-una-variable-no-es-constante" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cuando el efecto de una variable no es constante
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#terminos-cuadraticos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Términos cuadráticos
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Términos cuadráticos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mas-grados-y-mas-variables-polynomialfeatures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Más grados y más variables: PolynomialFeatures
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#interacciones-el-efecto-de-una-variable-depende-de-otra" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interacciones: el efecto de una variable depende de otra
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Interacciones: el efecto de una variable depende de otra">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#por-que-hatbeta_3-1764-no-significa-que-fumar-ahorre-dinero" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por qué \(\hat\beta_3 = -1764\) no significa que fumar ahorre dinero
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cuando-anadir-una-interaccion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cuándo añadir una interacción
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#en-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        En Python
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ejercicios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ejercicios
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="82-polinomios-e-interacciones">8.2 Polinomios e interacciones<a class="headerlink" href="#82-polinomios-e-interacciones" title="Permanent link">&para;</a></h1>
+<div class="admonition info">
+<p class="admonition-title">Lo que necesitas antes</p>
+<p><a href="../variables-nuevas/">Por qué crear variables nuevas</a>: el caso de los gastos médicos y la idea de que un modelo es lineal en los coeficientes aunque sus columnas sean transformaciones. De la regresión múltiple, la <a href="../../06-regresion-lineal-multiple/modelo/#interpretar-los-coeficientes-manteniendo-constantes-las-demas">interpretación de los coeficientes</a> y la <a href="../../06-regresion-lineal-multiple/modelo/#interacciones-cuando-el-efecto-depende-de-otra-variable">primera aproximación a las interacciones</a>.</p>
+</div>
+<h2 id="cuando-el-efecto-de-una-variable-no-es-constante">Cuando el efecto de una variable no es constante<a class="headerlink" href="#cuando-el-efecto-de-una-variable-no-es-constante" title="Permanent link">&para;</a></h2>
+<p>El modelo lineal de los gastos médicos, <span class="arithmatex">\(\widehat{\text{gastos}} = 478 + 94.4 \cdot \text{edad} + 1383 \cdot \text{fumador}\)</span>, dice que cada año de edad añade 94.4 € al gasto, tenga el paciente 5 años o 65. Los datos dicen otra cosa: en la infancia el gasto baja, entre los 20 y los 30 apenas cambia y a partir de los 50 crece muy deprisa. El efecto de un año más <strong>depende de la edad</strong>. Los residuos del modelo lo mostraban con una U clara.</p>
+<p>Hay además una segunda forma en la que el efecto de la edad puede no ser constante: que sea distinto en distintos grupos de pacientes. Es razonable pensar que el gasto de un fumador crece con la edad más deprisa que el de un no fumador, porque los daños del tabaco se acumulan con los años. Las dos situaciones tienen solución con columnas nuevas: el cuadrado de la variable para la primera y el producto de dos variables, una <strong>interacción</strong>, para la segunda.</p>
+<h2 id="terminos-cuadraticos">Términos cuadráticos<a class="headerlink" href="#terminos-cuadraticos" title="Permanent link">&para;</a></h2>
+<p>Una parábola es la curva más sencilla que puede bajar y luego subir, o subir y luego bajar. Para que el modelo la permita basta con añadir el cuadrado de la variable como una columna más:</p>
+<div class="arithmatex">\[Y = \beta_0 + \beta_1 X + \beta_2 X^2 + \varepsilon.\]</div>
+<p>El signo de <span class="arithmatex">\(\beta_2\)</span> dice hacia dónde se abre la parábola. Con <span class="arithmatex">\(\beta_2 &gt; 0\)</span> se abre hacia arriba y tiene un <strong>mínimo</strong>: es el caso de los gastos médicos, o de los costes unitarios de una fábrica, que bajan con la producción hasta que la saturación los hace subir. Con <span class="arithmatex">\(\beta_2 &lt; 0\)</span> se abre hacia abajo y tiene un <strong>máximo</strong>: es el caso de los <strong>rendimientos decrecientes</strong>, como las ventas frente a la publicidad o la productividad frente a las horas de trabajo, que crecen cada vez menos hasta que empiezan a bajar.</p>
+<div class="admonition abstract">
+<p class="admonition-title">Definición: modelo cuadrático</p>
+<p>El <strong>modelo cuadrático</strong> en <span class="arithmatex">\(X\)</span> es <span class="arithmatex">\(Y = \beta_0 + \beta_1 X + \beta_2 X^2 + \varepsilon\)</span>, donde <span class="arithmatex">\(X^2\)</span> entra como una columna más y se estima por mínimos cuadrados. Si <span class="arithmatex">\(\beta_2 \neq 0\)</span>, la curva tiene un mínimo (<span class="arithmatex">\(\beta_2 &gt; 0\)</span>) o un máximo (<span class="arithmatex">\(\beta_2 &lt; 0\)</span>) en
+$<span class="arithmatex">\(X^* = -\frac{\beta_1}{2\beta_2}.\)</span>$
+Al pasar de <span class="arithmatex">\(X\)</span> a <span class="arithmatex">\(X + 1\)</span>, con las demás variables constantes, <span class="arithmatex">\(Y\)</span> cambia en promedio
+$<span class="arithmatex">\(\Delta Y = \beta_1 + \beta_2 (2X + 1),\)</span>$
+una cantidad que depende de <span class="arithmatex">\(X\)</span>.</p>
+</div>
+<p>Las dos fórmulas salen de cuentas sencillas. El cambio al pasar de <span class="arithmatex">\(X\)</span> a <span class="arithmatex">\(X+1\)</span> es <span class="arithmatex">\(\beta_1 (X+1) + \beta_2 (X+1)^2 - \beta_1 X - \beta_2 X^2 = \beta_1 + \beta_2 (2X + 1)\)</span>. El mínimo o el máximo está donde la pendiente de la curva vale cero; la pendiente es la derivada, <span class="arithmatex">\(\beta_1 + 2\beta_2 X\)</span>, y se anula en <span class="arithmatex">\(X^* = -\beta_1 / (2\beta_2)\)</span>.</p>
+<p>La consecuencia práctica es que <strong><span class="arithmatex">\(\beta_1\)</span> y <span class="arithmatex">\(\beta_2\)</span> no se interpretan por separado</strong>. <span class="arithmatex">\(\beta_1\)</span> ya no es "el efecto de un año más": es la pendiente de la curva en <span class="arithmatex">\(X = 0\)</span>, que puede quedar fuera de los datos o no tener interés. Lo que se interpreta es la curva: dónde está su mínimo o su máximo y cuánto cambia <span class="arithmatex">\(Y\)</span> en los valores de <span class="arithmatex">\(X\)</span> que importan.</p>
+<div class="admonition example">
+<p class="admonition-title">Ejemplo resuelto: la edad y los gastos médicos</p>
+<p>Con la edad, su cuadrado y el tabaco, los 10 000 pacientes dan
+$<span class="arithmatex">\(\widehat{\text{gastos}} = 2877 - 118.3 \cdot \text{edad} + 3.06 \cdot \text{edad}^2 + 1774 \cdot \text{fumador}.\)</span>$</p>
+<ol>
+<li><strong>Ajuste.</strong> El <span class="arithmatex">\(R^2\)</span> sube de 0.527 a 0.679 y el error típico baja de 1941 € a 1600 €, con una sola columna más. El coeficiente de <span class="arithmatex">\(\text{edad}^2\)</span> tiene un estadístico <span class="arithmatex">\(t\)</span> de 68.6: la curvatura es clarísima.</li>
+<li><strong>Forma.</strong> <span class="arithmatex">\(\beta_2 = 3.06 &gt; 0\)</span>: la parábola se abre hacia arriba y tiene un mínimo en
+$<span class="arithmatex">\(\text{edad}^* = -\frac{-118.3}{2 \cdot 3.06} \approx 19 \text{ años}.\)</span>$
+Los gastos bajan durante la infancia, tocan fondo hacia los 19 años y después crecen.</li>
+<li>
+<p><strong>Efecto de un año más</strong>, en tres edades:</p>
+<table>
+<thead>
+<tr>
+<th>De…</th>
+<th>Cambio del gasto</th>
+<th>Cálculo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 a 11 años</td>
+<td>−54 €</td>
+<td><span class="arithmatex">\(-118.3 + 3.06 \cdot 21\)</span></td>
+</tr>
+<tr>
+<td>30 a 31 años</td>
+<td>+68 €</td>
+<td><span class="arithmatex">\(-118.3 + 3.06 \cdot 61\)</span></td>
+</tr>
+<tr>
+<td>60 a 61 años</td>
+<td>+252 €</td>
+<td><span class="arithmatex">\(-118.3 + 3.06 \cdot 121\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>A los 60, un año más cuesta casi cuatro veces lo que a los 30. El modelo lineal daba 94.4 € en todas las edades: demasiado para los jóvenes y demasiado poco para los mayores.</p>
+</li>
+<li>
+<p><strong>Predicciones</strong> para un no fumador: 2877 € a los 0 años, 1732 € en el mínimo, 3035 € a los 40 y 6781 € a los 60.</p>
+</li>
+</ol>
+</div>
+<p><img alt="Gastos médicos frente a la edad, con las parábolas del modelo cuadrático para fumadores y no fumadores" src="../img/cuadratico.png" /></p>
+<p>El fumador sigue sumando una cantidad fija, 1774 €, a cualquier edad: las dos parábolas son paralelas. Lo arreglaremos con una interacción.</p>
+<p>Dos precauciones con los términos cuadráticos. La primera, que una parábola sigue subiendo (o bajando) sin límite fuera de los datos: el mínimo en 19 años tiene sentido porque hay pacientes de 0 a 69 años, pero predecir con la curva para 90 años sería extrapolar. La segunda, que el mínimo o el máximo puede caer fuera del rango de los datos; en ese caso la parábola solo está describiendo una curva que se acelera o se frena, y <span class="arithmatex">\(X^*\)</span> no significa nada.</p>
+<h3 id="mas-grados-y-mas-variables-polynomialfeatures">Más grados y más variables: <code>PolynomialFeatures</code><a class="headerlink" href="#mas-grados-y-mas-variables-polynomialfeatures" title="Permanent link">&para;</a></h3>
+<p>Se puede ir más allá del cuadrado: un término <span class="arithmatex">\(X^3\)</span> permite curvas con dos cambios de dirección, y en general un <strong>polinomio de grado <span class="arithmatex">\(d\)</span></strong> usa <span class="arithmatex">\(X, X^2, \ldots, X^d\)</span>. Con varias variables, un polinomio de grado 2 incluye también los productos de cada par de variables, que son interacciones. Crear esas columnas a mano es tedioso, y scikit-learn lo hace con <code>PolynomialFeatures</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolynomialFeatures</span>
+<span class="n">poly</span> <span class="o">=</span> <span class="n">PolynomialFeatures</span><span class="p">(</span><span class="n">degree</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">include_bias</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">X_poly</span> <span class="o">=</span> <span class="n">poly</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+</code></pre></div>
+<p><code>include_bias=False</code> evita que añada una columna de unos, porque <code>LinearRegression</code> ya pone el intercepto. Con las cinco variables de la aseguradora (edad, IMC, fumador, <code>sexo_M</code> y <code>region_Sur</code>), el grado 2 produce 20 columnas: las 5 originales, sus 5 cuadrados y los 10 productos de dos variables distintas. El número crece muy deprisa con el grado:</p>
+<table>
+<thead>
+<tr>
+<th>Grado</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Columnas</td>
+<td>5</td>
+<td>20</td>
+<td>55</td>
+<td>125</td>
+<td>251</td>
+</tr>
+</tbody>
+</table>
+<p>Cada columna es un coeficiente más que estimar con los mismos datos. Con 10 000 pacientes no es un problema, pero con unos cientos el modelo empieza a ajustarse al ruido; la página de <a href="../sobreajuste/">sobreajuste</a> lo mide. Además, <code>PolynomialFeatures</code> crea columnas sin sentido, como el cuadrado de una variable 0/1 (<code>fumador^2</code> es exactamente <code>fumador</code>), y columnas cuyo coeficiente nadie sabrá interpretar. Para un modelo que hay que explicar, es mejor elegir a mano los pocos términos que tienen sentido, como <span class="arithmatex">\(\text{edad}^2\)</span> o la interacción que viene a continuación.</p>
+<h2 id="interacciones-el-efecto-de-una-variable-depende-de-otra">Interacciones: el efecto de una variable depende de otra<a class="headerlink" href="#interacciones-el-efecto-de-una-variable-depende-de-otra" title="Permanent link">&para;</a></h2>
+<p>En el modelo cuadrático, ser fumador suma 1774 € a cualquier edad. Pero el gráfico sugiere que la diferencia entre fumadores y no fumadores crece con los años: a los 25 casi no se distinguen, y a los 65 los fumadores están muy por encima. Para que el modelo lo permita se añade el <strong>producto</strong> de las dos variables:</p>
+<div class="arithmatex">\[\text{gastos} = \beta_0 + \beta_1\, \text{edad} + \beta_2\, \text{edad}^2 + \beta_3\, \text{fumador} + \beta_4\, (\text{edad} \times \text{fumador}) + \varepsilon.\]</div>
+<p>Para entenderlo, basta con escribir el modelo para cada grupo. En los no fumadores, <span class="arithmatex">\(\text{fumador} = 0\)</span> y los dos últimos términos desaparecen: queda la parábola <span class="arithmatex">\(\beta_0 + \beta_1\, \text{edad} + \beta_2\, \text{edad}^2\)</span>. En los fumadores, <span class="arithmatex">\(\text{fumador} = 1\)</span>, y queda <span class="arithmatex">\((\beta_0 + \beta_3) + (\beta_1 + \beta_4)\, \text{edad} + \beta_2\, \text{edad}^2\)</span>. La interacción cambia la pendiente de la edad en los fumadores: cada año de edad suma <span class="arithmatex">\(\beta_4\)</span> euros más que en los no fumadores.</p>
+<div class="admonition abstract">
+<p class="admonition-title">Definición: interacción</p>
+<p>Una <strong>interacción</strong> entre <span class="arithmatex">\(X\)</span> y <span class="arithmatex">\(Z\)</span> es la columna <span class="arithmatex">\(X \times Z\)</span> en el modelo <span class="arithmatex">\(Y = \beta_0 + \beta_1 X + \beta_2 Z + \beta_3 (X \times Z) + \varepsilon\)</span>. Con ella, el efecto de <span class="arithmatex">\(X\)</span> sobre <span class="arithmatex">\(Y\)</span> deja de ser constante y pasa a depender de <span class="arithmatex">\(Z\)</span>: al aumentar <span class="arithmatex">\(X\)</span> en una unidad con <span class="arithmatex">\(Z\)</span> fijo, <span class="arithmatex">\(Y\)</span> cambia en <span class="arithmatex">\(\beta_1 + \beta_3 Z\)</span>. Si <span class="arithmatex">\(Z\)</span> es una indicadora, <span class="arithmatex">\(\beta_3\)</span> es la diferencia de pendientes entre el grupo <span class="arithmatex">\(Z = 1\)</span> y el grupo <span class="arithmatex">\(Z = 0\)</span>. El efecto es simétrico: la diferencia entre <span class="arithmatex">\(Z = 1\)</span> y <span class="arithmatex">\(Z = 0\)</span> también depende de <span class="arithmatex">\(X\)</span>, y vale <span class="arithmatex">\(\beta_2 + \beta_3 X\)</span>.</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Ejemplo resuelto: la edad y el tabaco</p>
+<p>El modelo con la interacción da
+$<span class="arithmatex">\(\widehat{\text{gastos}} = 2814 - 100.4 \cdot \text{edad} + 2.71 \cdot \text{edad}^2 - 1764 \cdot \text{fumador} + 81.5 \cdot (\text{edad} \times \text{fumador}).\)</span>$</p>
+<ol>
+<li><strong>La interacción.</strong> <span class="arithmatex">\(\hat\beta_4 = 81.5\)</span>, con un error estándar de 3.0 y un p-valor prácticamente nulo: en los fumadores, cada año de edad cuesta 81.5 € más que en los no fumadores. De los 40 a los 41 años, el gasto previsto sube 119 € en un no fumador y 200 € en un fumador.</li>
+<li>
+<p><strong>La diferencia entre fumar y no fumar</strong> a una edad dada es <span class="arithmatex">\(\hat\beta_3 + \hat\beta_4 \cdot \text{edad} = -1764 + 81.5 \cdot \text{edad}\)</span>:</p>
+<table>
+<thead>
+<tr>
+<th>Edad</th>
+<th>No fumador</th>
+<th>Fumador</th>
+<th>Diferencia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>30 años</td>
+<td>2238 €</td>
+<td>2918 €</td>
+<td>+680 €</td>
+</tr>
+<tr>
+<td>45 años</td>
+<td>3778 €</td>
+<td>5680 €</td>
+<td>+1902 €</td>
+</tr>
+<tr>
+<td>60 años</td>
+<td>6537 €</td>
+<td>9661 €</td>
+<td>+3124 €</td>
+</tr>
+</tbody>
+</table>
+<p>Fumar a los 60 cuesta más de cuatro veces lo que a los 30. El modelo sin interacción daba 1774 € en todas las edades: cobraba de más a los fumadores jóvenes y de menos a los mayores.</p>
+</li>
+<li>
+<p><strong>Ajuste.</strong> El <span class="arithmatex">\(R^2\)</span> sube de 0.679 a 0.700 y el error típico baja de 1600 € a 1545 €.</p>
+</li>
+</ol>
+</div>
+<p><img alt="Gastos médicos frente a la edad, con las curvas del modelo con interacción: la de los fumadores crece más deprisa" src="../img/interaccion.png" /></p>
+<h3 id="por-que-hatbeta_3-1764-no-significa-que-fumar-ahorre-dinero">Por qué <span class="arithmatex">\(\hat\beta_3 = -1764\)</span> no significa que fumar ahorre dinero<a class="headerlink" href="#por-que-hatbeta_3-1764-no-significa-que-fumar-ahorre-dinero" title="Permanent link">&para;</a></h3>
+<p>El coeficiente del tabaco ha pasado de <span class="arithmatex">\(+1774\)</span> a <span class="arithmatex">\(-1764\)</span> al añadir la interacción. Leído por separado, diría que los fumadores gastan 1764 € menos, y eso es falso. Con una interacción, <span class="arithmatex">\(\beta_3\)</span> es la diferencia entre fumadores y no fumadores <strong>cuando la otra variable vale 0</strong>, es decir, a los 0 años. En los datos no hay ningún fumador menor de 19 años, así que es una extrapolación sin sentido: es solo el punto en el que la recta <span class="arithmatex">\(-1764 + 81.5 \cdot \text{edad}\)</span> corta el eje. La diferencia es positiva desde los 22 años, que es donde está toda la población de fumadores.</p>
+<p>La regla general: <strong>en un modelo con la interacción <span class="arithmatex">\(X \times Z\)</span>, el coeficiente de <span class="arithmatex">\(X\)</span> es su efecto cuando <span class="arithmatex">\(Z = 0\)</span>, y el de <span class="arithmatex">\(Z\)</span>, su efecto cuando <span class="arithmatex">\(X = 0\)</span></strong>. Si 0 no es un valor razonable, esos coeficientes no se interpretan solos. Una solución es <strong>centrar</strong> la variable: usar <span class="arithmatex">\(\text{edad} - 40\)</span> en lugar de la edad. El modelo es el mismo (mismas predicciones, mismo <span class="arithmatex">\(R^2\)</span>, misma interacción de 81.5), pero el coeficiente del tabaco pasa a ser la diferencia a los 40 años, <span class="arithmatex">\(-1764 + 81.5 \cdot 40 \approx 1495\)</span> €, que sí tiene una lectura útil.</p>
+<h3 id="cuando-anadir-una-interaccion">Cuándo añadir una interacción<a class="headerlink" href="#cuando-anadir-una-interaccion" title="Permanent link">&para;</a></h3>
+<p>En un modelo con <span class="arithmatex">\(p\)</span> variables hay <span class="arithmatex">\(p(p-1)/2\)</span> interacciones posibles, y probarlas todas es la forma más rápida de encontrar alguna "significativa" por azar. Una interacción se añade cuando hay una razón para pensar que el efecto de una variable depende de otra: el daño del tabaco se acumula con la edad, la publicidad funciona mejor con un producto de calidad, un descuento atrae más a los clientes nuevos que a los habituales. Y hacen falta datos suficientes en cada grupo: en la <a href="../../06-regresion-lineal-multiple/modelo/#interacciones-cuando-el-efecto-depende-de-otra-variable">regresión múltiple</a>, con cinco viviendas en el centro, la interacción entre superficie y zona no salió significativa; aquí, con 1411 fumadores, se estima con mucha precisión.</p>
+<div class="admonition warning">
+<p class="admonition-title">Errores frecuentes</p>
+<ul>
+<li><strong>Interpretar <span class="arithmatex">\(\beta_1\)</span> en un modelo con <span class="arithmatex">\(X^2\)</span> como "el efecto de una unidad más de <span class="arithmatex">\(X\)</span>".</strong> Es la pendiente en <span class="arithmatex">\(X = 0\)</span>. El efecto depende de <span class="arithmatex">\(X\)</span>: <span class="arithmatex">\(\beta_1 + \beta_2(2X + 1)\)</span>.</li>
+<li><strong>Dar el mínimo o el máximo <span class="arithmatex">\(X^*\)</span> cuando cae fuera de los datos.</strong> Ahí la parábola no describe nada.</li>
+<li><strong>Interpretar el coeficiente de una variable que está en una interacción como si estuviera sola.</strong> Es su efecto cuando la otra variable vale 0; si ese valor no tiene sentido, centra la variable.</li>
+<li><strong>Incluir una interacción sin las variables que la forman</strong> (<span class="arithmatex">\(X \times Z\)</span> sin <span class="arithmatex">\(X\)</span> o sin <span class="arithmatex">\(Z\)</span>). Impone, sin motivo, que el efecto de <span class="arithmatex">\(X\)</span> sea cero cuando <span class="arithmatex">\(Z = 0\)</span>. Las fórmulas de statsmodels con <code>edad * fumador</code> incluyen las dos variables y su producto.</li>
+<li><strong>Usar <code>PolynomialFeatures</code> de grado alto por defecto.</strong> Crea muchas columnas, algunas sin sentido, y con pocos datos el modelo sobreajusta.</li>
+</ul>
+</div>
+<h2 id="en-python">En Python<a class="headerlink" href="#en-python" title="Permanent link">&para;</a></h2>
+<p>Los mismos datos que en la página anterior. En las fórmulas de statsmodels, <code>I(edad**2)</code> calcula el cuadrado (sin <code>I()</code>, el <code>**</code> tendría otro significado en la fórmula) y <code>edad:fumador</code> es el producto:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">statsmodels.formula.api</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">smf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolynomialFeatures</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">gastos_medicos</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Gastos médicos simulados: el mismo generador que el notebook de ejercicios."""</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="mi">10000</span>
+    <span class="n">edad</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">70</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">sexo</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="s2">"M"</span><span class="p">,</span> <span class="s2">"F"</span><span class="p">],</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">imc</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">28</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">n</span><span class="p">),</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
+    <span class="n">fumador</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">n</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="p">[</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">])</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">edad</span> <span class="o">&gt;</span> <span class="mi">18</span><span class="p">)</span>
+    <span class="n">region</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="s2">"Norte"</span><span class="p">,</span> <span class="s2">"Sur"</span><span class="p">],</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">+</span> <span class="n">edad</span> <span class="o">*</span> <span class="mi">50</span> <span class="o">+</span> <span class="p">(</span><span class="n">edad</span> <span class="o">-</span> <span class="mi">20</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">7500</span> <span class="o">/</span> <span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">edad</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="n">g_imc</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">imc</span> <span class="o">&gt;</span> <span class="mi">30</span><span class="p">,</span> <span class="p">(</span><span class="n">imc</span> <span class="o">-</span> <span class="mi">30</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="p">(</span><span class="n">imc</span> <span class="o">-</span> <span class="mi">20</span><span class="p">)</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span> <span class="o">/</span> <span class="mi">10</span>
+    <span class="n">g_fum</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">fumador</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="n">edad</span><span class="o">**</span><span class="mf">2.3</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="n">g_mat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+        <span class="p">(</span><span class="n">sexo</span> <span class="o">==</span> <span class="s2">"F"</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">edad</span> <span class="o">&lt;</span> <span class="mi">46</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">edad</span> <span class="o">&gt;</span> <span class="mi">16</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">edad</span> <span class="o">-</span> <span class="mi">31</span><span class="p">))</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">),</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">**</span> <span class="mf">1.5</span><span class="p">),</span>
+        <span class="mi">0</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">*</span> <span class="mi">2000</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">base</span> <span class="o">+</span> <span class="n">g_imc</span> <span class="o">+</span> <span class="n">g_fum</span> <span class="o">+</span> <span class="n">g_mat</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">g</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">region</span> <span class="o">==</span> <span class="s2">"Norte"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1500</span><span class="p">,</span> <span class="n">n</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1000</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span><span class="s2">"edad"</span><span class="p">:</span> <span class="n">edad</span><span class="p">,</span> <span class="s2">"sexo"</span><span class="p">:</span> <span class="n">sexo</span><span class="p">,</span> <span class="s2">"imc"</span><span class="p">:</span> <span class="n">imc</span><span class="p">,</span> <span class="s2">"fumador"</span><span class="p">:</span> <span class="n">fumador</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">),</span> <span class="s2">"region"</span><span class="p">:</span> <span class="n">region</span><span class="p">,</span> <span class="s2">"gastos"</span><span class="p">:</span> <span class="n">g</span><span class="p">}</span>
+    <span class="p">)</span>
+
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">gastos_medicos</span><span class="p">()</span>
+
+<span class="n">lineal</span> <span class="o">=</span> <span class="n">smf</span><span class="o">.</span><span class="n">ols</span><span class="p">(</span><span class="s2">"gastos ~ edad + fumador"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">df</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+<span class="n">cuadratico</span> <span class="o">=</span> <span class="n">smf</span><span class="o">.</span><span class="n">ols</span><span class="p">(</span><span class="s2">"gastos ~ edad + I(edad**2) + fumador"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">df</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">nombre</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"lineal"</span><span class="p">,</span> <span class="n">lineal</span><span class="p">),</span> <span class="p">(</span><span class="s2">"cuadrático"</span><span class="p">,</span> <span class="n">cuadratico</span><span class="p">)]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">nombre</span><span class="si">}</span><span class="s2">: R2 = </span><span class="si">{</span><span class="n">m</span><span class="o">.</span><span class="n">rsquared</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, error típico = </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">mse_resid</span><span class="p">)</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> €"</span><span class="p">)</span>
+</code></pre></div>
+<div class="resultado">
+<div class="highlight"><pre><span></span><code>lineal: R2 = 0.527, error típico = 1941 €
+cuadrático: R2 = 0.679, error típico = 1600 €
+</code></pre></div>
+</div>
+<div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">cuadratico</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+</code></pre></div>
+<div class="resultado">
+<div class="highlight"><pre><span></span><code>Intercept       2876.67
+edad            -118.25
+I(edad ** 2)       3.06
+fumador         1773.57
+dtype: float64
+</code></pre></div>
+</div>
+<div class="highlight"><pre><span></span><code><span class="n">b1</span><span class="p">,</span> <span class="n">b2</span> <span class="o">=</span> <span class="n">cuadratico</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"edad"</span><span class="p">],</span> <span class="n">cuadratico</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"I(edad ** 2)"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mínimo en edad = </span><span class="si">{</span><span class="o">-</span><span class="n">b1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">b2</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> años"</span><span class="p">)</span>
+</code></pre></div>
+<div class="resultado">
+<div class="highlight"><pre><span></span><code>Mínimo en edad = 19.4 años
+</code></pre></div>
+</div>
+<div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">60</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"De </span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s2"> a </span><span class="si">{</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2"> años: </span><span class="si">{</span><span class="n">b1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="si">:</span><span class="s2">+.0f</span><span class="si">}</span><span class="s2"> €"</span><span class="p">)</span>
+</code></pre></div>
+<div class="resultado">
+<div class="highlight"><pre><span></span><code>De 10 a 11 años: -54 €
+De 30 a 31 años: +68 €
+De 60 a 61 años: +251 €
+</code></pre></div>
+</div>
+<p>La interacción, la diferencia entre fumadores y no fumadores a varias edades y el mismo modelo con la edad centrada en 40:</p>
+<div class="highlight"><pre><span></span><code><span class="n">interaccion</span> <span class="o">=</span> <span class="n">smf</span><span class="o">.</span><span class="n">ols</span><span class="p">(</span><span class="s2">"gastos ~ edad + I(edad**2) + fumador + edad:fumador"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">df</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"coef"</span><span class="p">:</span> <span class="n">interaccion</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="s2">"error est."</span><span class="p">:</span> <span class="n">interaccion</span><span class="o">.</span><span class="n">bse</span><span class="p">})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+</code></pre></div>
+<div class="resultado">
+<div class="highlight"><pre><span></span><code>                 coef  error est.
+Intercept     2814.45       45.65
+edad          -100.45        3.16
+I(edad ** 2)     2.71        0.04
+fumador      -1764.49      139.14
+edad:fumador    81.48        3.03
+</code></pre></div>
+</div>
+<div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"R2 = </span><span class="si">{</span><span class="n">interaccion</span><span class="o">.</span><span class="n">rsquared</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, error típico = </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">interaccion</span><span class="o">.</span><span class="n">mse_resid</span><span class="p">)</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> €"</span><span class="p">)</span>
+</code></pre></div>
+<div class="resultado">
+<div class="highlight"><pre><span></span><code>R2 = 0.700, error típico = 1545 €
+</code></pre></div>
+</div>
+<div class="highlight"><pre><span></span><code><span class="n">edades</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"edad"</span><span class="p">:</span> <span class="p">[</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">60</span><span class="p">],</span> <span class="s2">"fumador"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]})</span>
+<span class="n">edades</span><span class="p">[</span><span class="s2">"prediccion"</span><span class="p">]</span> <span class="o">=</span> <span class="n">interaccion</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">edades</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">edades</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"edad"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"fumador"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"prediccion"</span><span class="p">))</span>
+</code></pre></div>
+<div class="resultado">
+<div class="highlight"><pre><span></span><code>fumador       0       1
+edad                   
+30       2238.0  2918.0
+45       3778.0  5680.0
+60       6537.0  9661.0
+</code></pre></div>
+</div>
+<div class="highlight"><pre><span></span><code><span class="n">df</span><span class="p">[</span><span class="s2">"edad40"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"edad"</span><span class="p">]</span> <span class="o">-</span> <span class="mi">40</span>
+<span class="n">centrado</span> <span class="o">=</span> <span class="n">smf</span><span class="o">.</span><span class="n">ols</span><span class="p">(</span><span class="s2">"gastos ~ edad40 + I(edad40**2) + fumador + edad40:fumador"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">df</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">centrado</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+</code></pre></div>
+<div class="resultado">
+<div class="highlight"><pre><span></span><code>Intercept         3129.40
+edad40             116.20
+I(edad40 ** 2)       2.71
+fumador           1494.69
+edad40:fumador      81.48
+dtype: float64
+</code></pre></div>
+</div>
+<p>Las columnas que crea <code>PolynomialFeatures</code> con las cinco variables:</p>
+<div class="highlight"><pre><span></span><code><span class="n">X</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">get_dummies</span><span class="p">(</span><span class="n">df</span><span class="p">[[</span><span class="s2">"edad"</span><span class="p">,</span> <span class="s2">"imc"</span><span class="p">,</span> <span class="s2">"fumador"</span><span class="p">,</span> <span class="s2">"sexo"</span><span class="p">,</span> <span class="s2">"region"</span><span class="p">]],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"sexo"</span><span class="p">,</span> <span class="s2">"region"</span><span class="p">],</span> <span class="n">drop_first</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+<span class="n">poly</span> <span class="o">=</span> <span class="n">PolynomialFeatures</span><span class="p">(</span><span class="n">degree</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">include_bias</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">poly</span><span class="o">.</span><span class="n">get_feature_names_out</span><span class="p">()</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+</code></pre></div>
+<div class="resultado">
+<div class="highlight"><pre><span></span><code>['edad', 'imc', 'fumador', 'sexo_M', 'region_Sur', 'edad^2', 'edad imc', 'edad fumador', 'edad sexo_M', 'edad region_Sur', 'imc^2', 'imc fumador', 'imc sexo_M', 'imc region_Sur', 'fumador^2', 'fumador sexo_M', 'fumador region_Sur', 'sexo_M^2', 'sexo_M region_Sur', 'region_Sur^2']
+</code></pre></div>
+</div>
+<div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">grado</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Grado </span><span class="si">{</span><span class="n">grado</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">PolynomialFeatures</span><span class="p">(</span><span class="n">degree</span><span class="o">=</span><span class="n">grado</span><span class="p">,</span><span class="w"> </span><span class="n">include_bias</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">)</span><span class="o">.</span><span class="n">n_output_features_</span><span class="si">}</span><span class="s2"> columnas"</span><span class="p">)</span>
+</code></pre></div>
+<div class="resultado">
+<div class="highlight"><pre><span></span><code>Grado 1: 5 columnas
+Grado 2: 20 columnas
+Grado 3: 55 columnas
+Grado 4: 125 columnas
+Grado 5: 251 columnas
+</code></pre></div>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Lo esencial</p>
+<ul>
+<li>Añadir <span class="arithmatex">\(X^2\)</span> permite una curva con un mínimo (<span class="arithmatex">\(\beta_2 &gt; 0\)</span>) o un máximo (<span class="arithmatex">\(\beta_2 &lt; 0\)</span>) en <span class="arithmatex">\(X^* = -\beta_1/(2\beta_2)\)</span>. El efecto de una unidad más de <span class="arithmatex">\(X\)</span> es <span class="arithmatex">\(\beta_1 + \beta_2(2X+1)\)</span>: depende de <span class="arithmatex">\(X\)</span>, y <span class="arithmatex">\(\beta_1\)</span> y <span class="arithmatex">\(\beta_2\)</span> no se interpretan por separado.</li>
+<li>Con los gastos médicos, <span class="arithmatex">\(\text{edad}^2\)</span> sube el <span class="arithmatex">\(R^2\)</span> de 0.527 a 0.679; el gasto mínimo está hacia los 19 años y un año más cuesta −54 € a los 10, +68 € a los 30 y +252 € a los 60.</li>
+<li>Una interacción <span class="arithmatex">\(X \times Z\)</span> deja que el efecto de <span class="arithmatex">\(X\)</span> dependa de <span class="arithmatex">\(Z\)</span>. En los fumadores, cada año de edad cuesta 81.5 € más: la diferencia por fumar pasa de 680 € a los 30 años a 3124 € a los 60.</li>
+<li>En un modelo con interacción, el coeficiente de cada variable es su efecto cuando la otra vale 0. Si ese valor no tiene sentido, no se interpreta solo; centrar la variable lo arregla.</li>
+<li><code>PolynomialFeatures</code> crea todos los cuadrados y productos, pero las columnas crecen muy deprisa con el grado. Para un modelo que hay que explicar, elige a mano los términos que tienen una razón de ser.</li>
+</ul>
+</div>
+<h2 id="ejercicios">Ejercicios<a class="headerlink" href="#ejercicios" title="Permanent link">&para;</a></h2>
+<p><strong>1.</strong> Una tienda online estima <span class="arithmatex">\(\widehat{\text{ventas}} = 20 + 8 \cdot \text{publicidad} - 0.4 \cdot \text{publicidad}^2\)</span>, con ventas y publicidad en miles de €. ¿La curva tiene un mínimo o un máximo? ¿En qué inversión? ¿Cuánto suben las ventas al pasar de 2 a 3 mil € de publicidad, y de 8 a 9?</p>
+<details class="success">
+<summary>Solución</summary>
+<p><span class="arithmatex">\(\beta_2 = -0.4 &lt; 0\)</span>: la parábola se abre hacia abajo y tiene un máximo en <span class="arithmatex">\(X^* = -8 / (2 \cdot (-0.4)) = 10\)</span> mil € de publicidad. De 2 a 3: <span class="arithmatex">\(8 - 0.4 \cdot (2 \cdot 2 + 1) = 8 - 2 = 6\)</span> mil €. De 8 a 9: <span class="arithmatex">\(8 - 0.4 \cdot 17 = 8 - 6.8 = 1.2\)</span> mil €. Cada mil euros de publicidad rinde menos que el anterior (rendimientos decrecientes), y a partir de 10 mil € las ventas previstas bajarían. Antes de creer esa bajada, habría que comprobar que hay datos con inversiones por encima de 10 mil €.</p>
+</details>
+<p><strong>2.</strong> Al añadir el IMC y su cuadrado al modelo de gastos, los coeficientes son <span class="arithmatex">\(-180.7\)</span> para el IMC y <span class="arithmatex">\(3.713\)</span> para <span class="arithmatex">\(\text{IMC}^2\)</span>. ¿Con qué IMC es mínimo el gasto? ¿Cuánto cambia el gasto por un punto más de IMC a partir de 18, de 24 y de 30? ¿Tiene sentido con lo que se sabe del peso y la salud?</p>
+<details class="success">
+<summary>Solución</summary>
+<p>El mínimo está en <span class="arithmatex">\(\text{IMC}^* = -(-180.7)/(2 \cdot 3.713) = 24.3\)</span>. Un punto más de IMC cambia el gasto en <span class="arithmatex">\(-180.7 + 3.713(2X + 1)\)</span>: a partir de 18, <span class="arithmatex">\(-180.7 + 3.713 \cdot 37 = -43\)</span> €; a partir de 24, <span class="arithmatex">\(-180.7 + 3.713 \cdot 49 \approx +1\)</span> €; a partir de 30, <span class="arithmatex">\(-180.7 + 3.713 \cdot 61 = +46\)</span> €. El gasto es mínimo en el peso normal (un IMC de 18.5 a 25) y sube tanto con el bajo peso como con la obesidad, lo que encaja con lo que se sabe del riesgo para la salud.</p>
+</details>
+<p><strong>3.</strong> Con los mismos datos, ¿cuántas columnas crea <code>PolynomialFeatures(degree=2, include_bias=False)</code> si el modelo tiene 10 variables? ¿Y con 3? ¿Por qué el cuadrado de una variable 0/1 no aporta nada?</p>
+<details class="success">
+<summary>Solución</summary>
+<p>Con <span class="arithmatex">\(p\)</span> variables, el grado 2 da <span class="arithmatex">\(p\)</span> columnas originales, <span class="arithmatex">\(p\)</span> cuadrados y <span class="arithmatex">\(p(p-1)/2\)</span> productos de pares. Con 10: <span class="arithmatex">\(10 + 10 + 45 = 65\)</span>. Con 3: <span class="arithmatex">\(3 + 3 + 3 = 9\)</span>. El cuadrado de una variable que solo vale 0 o 1 es ella misma (<span class="arithmatex">\(0^2 = 0\)</span>, <span class="arithmatex">\(1^2 = 1\)</span>): es una columna repetida, que crea colinealidad perfecta y no añade información.</p>
+</details>
+<p><strong>4.</strong> En el modelo con interacción, <span class="arithmatex">\(\widehat{\text{gastos}} = 2814 - 100.4 \cdot \text{edad} + 2.71 \cdot \text{edad}^2 - 1764 \cdot \text{fumador} + 81.5 \cdot (\text{edad} \times \text{fumador})\)</span>, calcula la diferencia de gasto prevista entre un fumador y un no fumador de 50 años. ¿A partir de qué edad es positiva la diferencia? Un compañero concluye del coeficiente <span class="arithmatex">\(-1764\)</span> que fumar reduce el gasto. ¿Qué le dirías?</p>
+<details class="success">
+<summary>Solución</summary>
+<p>A los 50 años, la diferencia es <span class="arithmatex">\(-1764 + 81.5 \cdot 50 = -1764 + 4075 = 2311\)</span> €. Es positiva cuando <span class="arithmatex">\(81.5 \cdot \text{edad} &gt; 1764\)</span>, es decir, a partir de <span class="arithmatex">\(1764 / 81.5 \approx 21.6\)</span> años. El coeficiente <span class="arithmatex">\(-1764\)</span> es la diferencia a los 0 años, una edad en la que no hay fumadores: es una extrapolación sin sentido, el punto donde la recta de diferencias corta el eje. En toda la población de fumadores (19 años o más) la diferencia es prácticamente siempre positiva, y crece con la edad.</p>
+</details>
+<p><strong>5.</strong> Si en el modelo anterior se sustituye la edad por <span class="arithmatex">\(\text{edad} - 40\)</span>, ¿cambian las predicciones? ¿Cuánto valdrá el coeficiente del tabaco y qué significa? ¿Y el de la interacción?</p>
+<details class="success">
+<summary>Solución</summary>
+<p>Las predicciones no cambian: es el mismo modelo con la edad medida desde otro origen (y el mismo <span class="arithmatex">\(R^2\)</span>, 0.700). El coeficiente del tabaco pasa a ser la diferencia entre fumadores y no fumadores cuando <span class="arithmatex">\(\text{edad} - 40 = 0\)</span>, es decir, a los 40 años: <span class="arithmatex">\(-1764 + 81.5 \cdot 40 \approx 1495\)</span> €. El de la interacción no cambia (81.5): la diferencia de pendientes no depende de dónde se ponga el origen.</p>
+</details>
+<p><strong>6.</strong> Un analista ajusta <code>gastos ~ edad + edad:fumador</code>, sin la variable <code>fumador</code> sola, "porque el tabaco solo importa a través de la edad". ¿Qué está suponiendo el modelo? ¿Por qué es mejor incluir también <code>fumador</code>?</p>
+<details class="success">
+<summary>Solución</summary>
+<p>Sin <code>fumador</code>, la diferencia entre fumadores y no fumadores es <span class="arithmatex">\(\beta \cdot \text{edad}\)</span>: el modelo impone que sea exactamente cero a los 0 años y que crezca en proporción a la edad. Es una restricción que no sale de los datos sino de cómo se escribió el modelo, y si no se cumple sesga la estimación de la interacción. Incluyendo <code>fumador</code> (por ejemplo con <code>edad * fumador</code>, que añade las dos variables y su producto), los datos deciden tanto el nivel como la pendiente de la diferencia; si la restricción fuera cierta, el coeficiente de <code>fumador</code> saldría cercano a cero.</p>
+</details>
+<p><a class="md-button" href="../variables-nuevas/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg></span> Por qué crear variables nuevas</a> <a class="md-button md-button--primary" href="../logaritmos/">Siguiente: Logaritmos <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg></span></a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Volver al principio
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Pie" >
+        
+          
+          <a href="../variables-nuevas/" class="md-footer__link md-footer__link--prev" aria-label="Anterior: 8.1 Por qué crear variables nuevas">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Anterior
+              </span>
+              <div class="md-ellipsis">
+                8.1 Por qué crear variables nuevas
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../logaritmos/" class="md-footer__link md-footer__link--next" aria-label="Siguiente: 8.3 Logaritmos">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Siguiente
+              </span>
+              <div class="md-ellipsis">
+                8.3 Logaritmos
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.indexes", "navigation.sections", "navigation.top", "navigation.footer", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../../assets/katex.js"></script>
+      
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+      
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+      
+    
+  </body>
+</html>
