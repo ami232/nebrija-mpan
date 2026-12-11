@@ -18,7 +18,7 @@ De la estadística básica al machine learning, siempre desde preguntas de negoc
 | 5 | [Regresión lineal simple](topics/05-regresion-lineal-simple/index.md) | apuntes · lab · slides · práctica guiada |
 | 6 | [Regresión lineal múltiple](topics/06-regresion-lineal-multiple/index.md) | apuntes · slides · notebooks · práctica guiada · entrega 2 |
 | 7 | [Regresión logística](topics/07-regresion-logistica/index.md) | slides · demos · notebook |
-| 8 | [Feature engineering y transformaciones](topics/08-feature-engineering/index.md) | notebook |
+| 8 | [Feature engineering y transformaciones](topics/08-feature-engineering/index.md) | apuntes · slides · notebook · práctica guiada |
 | 9 | [Árboles de decisión y ensembles](topics/09-arboles-decision/index.md) | slides · notebooks |
 | 10 | [Clasificación multiclase](topics/10-clasificacion-multiclase/index.md) | notebook |
 | 11 | [Series temporales](topics/11-series-temporales/index.md) | notebook |
